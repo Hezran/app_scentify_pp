@@ -1,0 +1,80 @@
+Scoring: tiap parfum diberi nilai kecocokan
+
+Nah ini inti rekomendasinya: setiap parfum kandidat dikasih skor, dari beberapa aspek. Semakin tinggi skor, semakin direkomendasikan.
+
+(1) Aroma matching (maks 40 poin)
+
+Sistem cek aroma user satu per satu, lalu lihat apakah teks aroma itu “muncul” di aroma parfum.
+
+Misal user: ["vanilla", "woody"]
+
+Parfum: "vanilla,amber,woody"
+
+Berarti match 2 dari 2 → skor aroma = (2/2)×40 = 40 poin
+Kalau cuma match 1 → (1/2)×40 = 20 poin
+
+📌 Ini sifatnya string contains, bukan similarity vector.
+
+(2) Occasion matching (maks 25 poin, bisa kena penalti)
+
+Kalau occasion sama persis → +25
+
+Kalau mirip/partial (misal kata ada di deskripsi) → +20
+
+Kalau tidak sama:
+
+sistem cek “konflik” (misal user malam tapi parfum siang/daily) → -15
+
+kalau tidak konflik parah → +10 (netral)
+
+Jadi occasion bisa menaikkan skor, atau menjatuhkan skor jika berlawanan.
+
+(3) Ketahanan (maks 15 poin)
+
+sama persis → +15
+
+mirip/partial → +10
+
+(4) Konsentrasi (maks 10 poin)
+
+sama persis → +10
+
+mirip/partial → +5
+
+(5) Range umur (maks 5 poin)
+
+sama → +5
+
+mirip/partial → +3
+
+(6) Kedekatan harga dengan budget (maks 5 poin)
+
+Sistem lihat seberapa dekat harga parfum dengan budget user:
+
+selisih ≤10% → +5
+
+selisih ≤20% → +3
+
+selisih ≤30% → +1
+
+Jadi parfum yang harganya “dekat” budget lebih disukai.
+
+5) Urutkan skor dan ambil Top 10
+
+Semua kandidat sudah punya skor → diurutkan dari skor terbesar.
+
+Lalu diambil 10 teratas.
+
+6) Output hasil rekomendasi (JSON)
+
+Setiap parfum yang direkomendasikan dikirim dengan data lengkap:
+
+nama, merk, harga, gender, occasion, dll
+
+aroma hasil gabungan
+
+marketplace_links & offline_store (dibaca aman, bisa JSON list atau string)
+
+match_percentage
+
+Catatan: match_percentage kamu dihitung dari score/100*100, jadi pada dasarnya skor dianggap maksimum sekitar 100 (walaupun secara aturan skor bisa lebih dari 100 kalau semua komponen nambah, tapi kamu clamp 0–100).

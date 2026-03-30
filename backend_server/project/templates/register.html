@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scentify - Register</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles1.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      .auth-container {
+        max-width: 900px !important;
+        width: 95% !important;
+        margin: 3rem auto !important;
+        padding: 2.5rem !important;
+      }
+
+      .auth-container h2 {
+        text-align: center;
+        margin-bottom: 2rem;
+        font-size: 2rem;
+        color: #333;
+      }
+
+      .error-message {
+        background: #fee;
+        color: #c33;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #c33;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        animation: slideDown 0.3s ease;
+      }
+
+      .error-message i {
+        font-size: 1.25rem;
+        flex-shrink: 0;
+      }
+
+      .success-message {
+        background: #efe;
+        color: #3c3;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #3c3;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        animation: slideDown 0.3s ease;
+      }
+
+      .success-message i {
+        font-size: 1.25rem;
+        flex-shrink: 0;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Form Grid Layout */
+      #registerForm {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      /* Full width untuk field tertentu */
+      #registerForm input[type="email"],
+      #registerForm input[type="submit"] {
+        grid-column: 1 / -1;
+      }
+
+      /* Password fields side by side */
+      #registerForm input[type="password"]:nth-of-type(1) {
+        grid-column: 1;
+      }
+
+      #registerForm input[type="password"]:nth-of-type(2) {
+        grid-column: 2;
+      }
+
+      /* Password strength indicator - full width */
+      #passwordStrength {
+        grid-column: 1;
+        margin-top: 0.5rem !important;
+        font-size: 0.85rem;
+        color: #666;
+      }
+
+      /* Password match indicator - full width */
+      #passwordMatchIndicator {
+        grid-column: 2;
+        margin-top: 0.5rem !important;
+        font-size: 0.85rem;
+        display: none !important;
+      }
+
+      .password-requirements {
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        color: #555;
+      }
+
+      .password-requirements strong {
+        display: block;
+        margin-bottom: 0.75rem;
+        color: #333;
+      }
+
+      .password-requirements ul {
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+
+      .password-requirements li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+      }
+
+      .requirement-ok {
+        color: #16a085;
+      }
+
+      .requirement-not-ok {
+        color: #e74c3c;
+      }
+
+      .password-strength-bars {
+        display: flex;
+        gap: 0.25rem;
+        margin: 0.5rem 0;
+      }
+
+      .password-strength-bar {
+        width: 25%;
+        height: 6px;
+        background: #ddd;
+        border-radius: 3px;
+        transition: all 0.3s ease;
+      }
+
+      .strength-text {
+        font-size: 0.75rem;
+        color: #999;
+        margin-top: 0.25rem;
+      }
+
+      .switch-link {
+        text-align: center;
+        margin-top: 2rem;
+        color: #666;
+      }
+
+      .switch-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+      }
+
+      .switch-link a:hover {
+        color: #764ba2;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .auth-container {
+          max-width: 100% !important;
+          padding: 1.5rem !important;
+        }
+
+        .auth-container h2 {
+          font-size: 1.5rem;
+          margin-bottom: 1.5rem;
+        }
+
+        #registerForm {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+
+        #registerForm input[type="password"]:nth-of-type(1) {
+          grid-column: 1;
+        }
+
+        #registerForm input[type="password"]:nth-of-type(2) {
+          grid-column: 1;
+        }
+
+        #passwordStrength {
+          grid-column: 1;
+        }
+
+        #passwordMatchIndicator {
+          grid-column: 1 !important;
+        }
+
+        .password-requirements ul {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .auth-container {
+          padding: 1rem !important;
+        }
+
+        .auth-container h2 {
+          font-size: 1.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-container">
+      <h2><i class="fas fa-user-plus"></i> Daftar Scentify</h2>
+
+      <!-- Tampilkan error jika ada -->
+      {% if error %}
+      <div class="error-message">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <!-- Tampilkan success message jika ada -->
+      {% if success_message %}
+      <div class="success-message">
+        <i class="fas fa-check-circle"></i>
+        <span>{{ success_message }}</span>
+      </div>
+      {% endif %}
+
+      <form method="POST" id="registerForm">
+        <input
+          type="text"
+          name="username"
+          placeholder="Username"
+          minlength="3"
+          maxlength="30"
+          required
+        />
+
+        <input type="email" name="email" placeholder="Email" required />
+
+        <input
+          type="password"
+          name="password"
+          id="password"
+          placeholder="Password"
+          minlength="6"
+          required
+          onkeyup="checkPasswordStrength()"
+        />
+
+        <input
+          type="password"
+          name="confirm_password"
+          id="confirm_password"
+          placeholder="Konfirmasi Password"
+          minlength="6"
+          required
+          onkeyup="checkPasswordMatch()"
+        />
+
+        <!-- Password strength indicator -->
+        <div id="passwordStrength">
+          <div style="font-size: 0.85rem; color: #666; margin-bottom: 0.25rem">
+            Kekuatan Password:
+          </div>
+          <div class="password-strength-bars">
+            <div id="strength1" class="password-strength-bar"></div>
+            <div id="strength2" class="password-strength-bar"></div>
+            <div id="strength3" class="password-strength-bar"></div>
+            <div id="strength4" class="password-strength-bar"></div>
+          </div>
+          <div id="strengthText" class="strength-text"></div>
+        </div>
+
+        <!-- Password match indicator -->
+        <div id="passwordMatchIndicator">
+          <i id="matchIcon" class="fas"></i>
+          <span id="matchText"></span>
+        </div>
+
+        <input type="submit" value="Daftar Sekarang" id="submitBtn" />
+      </form>
+
+      <div class="password-requirements">
+        <strong><i class="fas fa-shield-alt"></i> Persyaratan Password:</strong>
+        <ul>
+          <li id="req-length">
+            <i class="fas fa-times-circle requirement-not-ok"></i>
+            <span>Minimal 6 karakter</span>
+          </li>
+          <li id="req-uppercase">
+            <i class="fas fa-times-circle requirement-not-ok"></i>
+            <span>Huruf besar (A-Z)</span>
+          </li>
+          <li id="req-lowercase">
+            <i class="fas fa-times-circle requirement-not-ok"></i>
+            <span>Huruf kecil (a-z)</span>
+          </li>
+          <li id="req-number">
+            <i class="fas fa-times-circle requirement-not-ok"></i>
+            <span>Angka (0-9)</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="switch-link">
+        Sudah punya akun? <a href="/login">Masuk sekarang</a>
+      </div>
+    </div>
+
+    <script>
+      function checkPasswordStrength() {
+        const password = document.getElementById("password").value;
+        const strength1 = document.getElementById("strength1");
+        const strength2 = document.getElementById("strength2");
+        const strength3 = document.getElementById("strength3");
+        const strength4 = document.getElementById("strength4");
+        const strengthText = document.getElementById("strengthText");
+
+        // Reset all strength indicators
+        strength1.style.background = "#ddd";
+        strength2.style.background = "#ddd";
+        strength3.style.background = "#ddd";
+        strength4.style.background = "#ddd";
+        strengthText.textContent = "";
+
+        // Check requirements
+        const hasLength = password.length >= 6;
+        const hasUppercase = /[A-Z]/.test(password);
+        const hasLowercase = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+
+        // Update requirements display
+        updateRequirement("req-length", hasLength);
+        updateRequirement("req-uppercase", hasUppercase);
+        updateRequirement("req-lowercase", hasLowercase);
+        updateRequirement("req-number", hasNumber);
+
+        // Calculate strength
+        let strength = 0;
+        if (hasLength) strength++;
+        if (hasUppercase) strength++;
+        if (hasLowercase) strength++;
+        if (hasNumber) strength++;
+
+        // Show strength bars and text
+        if (strength > 0) strength1.style.background = "#e74c3c";
+        if (strength > 1) strength2.style.background = "#f39c12";
+        if (strength > 2) strength3.style.background = "#f1c40f";
+        if (strength > 3) strength4.style.background = "#27ae60";
+
+        if (strength === 1) strengthText.textContent = "😞 Lemah";
+        else if (strength === 2) strengthText.textContent = "😐 Cukup";
+        else if (strength === 3) strengthText.textContent = "😊 Baik";
+        else if (strength === 4) strengthText.textContent = "😍 Sangat Kuat";
+
+        checkPasswordMatch();
+      }
+
+      function updateRequirement(id, isValid) {
+        const element = document.getElementById(id);
+        const icon = element.querySelector("i");
+        if (isValid) {
+          icon.className = "fas fa-check-circle requirement-ok";
+        } else {
+          icon.className = "fas fa-times-circle requirement-not-ok";
+        }
+      }
+
+      function checkPasswordMatch() {
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+          document.getElementById("confirm_password").value;
+        const indicator = document.getElementById("passwordMatchIndicator");
+        const icon = document.getElementById("matchIcon");
+        const text = document.getElementById("matchText");
+        const submitBtn = document.getElementById("submitBtn");
+
+        if (confirmPassword === "") {
+          indicator.style.display = "none";
+          submitBtn.disabled = false;
+          return;
+        }
+
+        indicator.style.display = "inline-flex";
+        indicator.style.alignItems = "center";
+        indicator.style.gap = "0.5rem";
+
+        if (password === confirmPassword) {
+          icon.className = "fas fa-check-circle";
+          icon.style.color = "#27ae60";
+          text.textContent = "Password cocok";
+          text.style.color = "#27ae60";
+          submitBtn.disabled = false;
+        } else {
+          icon.className = "fas fa-times-circle";
+          icon.style.color = "#e74c3c";
+          text.textContent = "Password tidak cocok";
+          text.style.color = "#e74c3c";
+          submitBtn.disabled = true;
+        }
+      }
+
+      // Validate form before submit
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", function (e) {
+          const password = document.getElementById("password").value;
+          const confirmPassword =
+            document.getElementById("confirm_password").value;
+
+          if (password !== confirmPassword) {
+            e.preventDefault();
+            alert("Password dan konfirmasi password tidak cocok!");
+            return false;
+          }
+
+          if (password.length < 6) {
+            e.preventDefault();
+            alert("Password minimal 6 karakter!");
+            return false;
+          }
+        });
+
+      // Initialize on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        checkPasswordStrength();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,748 @@
+import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'detail_parfum_page.dart';
+import 'dart:convert';
+
+class RecommendationResultPage extends StatefulWidget {
+  final List<Map<String, dynamic>> recommendations;
+
+  const RecommendationResultPage({super.key, required this.recommendations});
+
+  @override
+  State<RecommendationResultPage> createState() =>
+      _RecommendationResultPageState();
+}
+
+class _RecommendationResultPageState extends State<RecommendationResultPage>
+    with TickerProviderStateMixin {
+  final user = FirebaseAuth.instance.currentUser;
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+    _animationController.forward();
+
+    // Debug: Print recommendations data
+    print('Recommendations received: ${widget.recommendations.length}');
+    for (var rec in widget.recommendations) {
+      print('Parfum: ${rec['nama_parfum']}');
+      print('Aroma: ${rec['aroma']}');
+      print('Top Notes: ${rec['top_notes']}');
+      print('Middle Notes: ${rec['middle_notes']}');
+      print('Base Notes: ${rec['base_notes']}');
+      print('---');
+    }
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  Future<bool> isFavorite(String idParfum) async {
+    if (user == null) return false;
+    final favRef = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user!.uid)
+        .collection('favorites')
+        .doc(idParfum);
+    return (await favRef.get()).exists;
+  }
+
+  Future<void> toggleFavorite(Map<String, dynamic> parfum) async {
+    if (user == null) {
+      _showSnackBar('Silakan login terlebih dahulu', Colors.orange);
+      return;
+    }
+
+    final favRef = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user!.uid)
+        .collection('favorites')
+        .doc(parfum['id_parfum'].toString());
+
+    final doc = await favRef.get();
+    if (doc.exists) {
+      await favRef.delete();
+      _showSnackBar('Dihapus dari favorit', Colors.orange);
+    } else {
+      // Tambahkan timestamp saat menyimpan
+      final favoriteData = Map<String, dynamic>.from(parfum);
+      favoriteData['timestamp'] = FieldValue.serverTimestamp();
+
+      await favRef.set(favoriteData);
+      _showSnackBar('Ditambahkan ke favorit', Colors.green);
+    }
+    setState(() {}); // Refresh icon
+  }
+
+  void _showSnackBar(String message, Color color) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: GoogleFonts.inter(
+            color: Colors.white,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        backgroundColor: color,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+      ),
+    );
+  }
+
+  Future<Map<String, dynamic>> _ensureFullParfumData(
+    Map<String, dynamic> p,
+  ) async {
+    // Kalau sudah ada website atau marketplace, langsung pakai
+    final hasLinks =
+        (p['website'] ?? '').toString().isNotEmpty ||
+        (p['marketplace_links'] is List &&
+            (p['marketplace_links'] as List).isNotEmpty);
+    if (!hasLinks) {
+      try {
+        final snap =
+            await FirebaseFirestore.instance
+                .collection('parfums') // ganti jika koleksi berbeda
+                .where('id_parfum', isEqualTo: p['id_parfum'])
+                .limit(1)
+                .get();
+        if (snap.docs.isNotEmpty) {
+          p = {...snap.docs.first.data(), ...p};
+        }
+      } catch (e) {
+        print('Fetch Firestore gagal: $e');
+      }
+    }
+    return _prepareParfumData(p);
+  }
+
+  Map<String, dynamic> _prepareParfumData(Map<String, dynamic> parfum) {
+    final prepared = Map<String, dynamic>.from(parfum);
+
+    dynamic firstNonNull(List<String> keys) {
+      for (final k in keys) {
+        if (parfum[k] != null &&
+            parfum[k].toString().trim().isNotEmpty &&
+            parfum[k].toString() != '[]' &&
+            parfum[k].toString().toLowerCase() != 'null') {
+          return parfum[k];
+        }
+      }
+      return null;
+    }
+
+    prepared['aroma'] = firstNonNull(['aroma', 'all_aroma']) ?? '';
+
+    // Normalisasi list link
+    dynamic normList(dynamic raw) {
+      if (raw == null) return [];
+      if (raw is List) return raw;
+      final s = raw.toString();
+      if (s.startsWith('[')) {
+        try {
+          return (jsonDecode(s) as List).map((e) => e.toString()).toList();
+        } catch (_) {}
+      }
+      return s
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+
+    prepared['marketplace_links'] = normList(parfum['marketplace_links']);
+    prepared['offline_store'] = normList(parfum['offline_store']);
+
+    return prepared;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAFAFA),
+      body: CustomScrollView(
+        slivers: [
+          _buildSliverAppBar(),
+          if (widget.recommendations.isEmpty)
+            _buildEmptyState()
+          else
+            _buildRecommendationsList(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSliverAppBar() {
+    return SliverAppBar(
+      expandedHeight: 140,
+      floating: false,
+      pinned: true,
+      backgroundColor: const Color(0xFF800000),
+      foregroundColor: Colors.white,
+      elevation: 0,
+      flexibleSpace: FlexibleSpaceBar(
+        background: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF800000), Color(0xFFB71C1C)],
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    'Rekomendasi Parfum',
+                    style: GoogleFonts.playfairDisplay(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${widget.recommendations.length} parfum cocok untuk Anda',
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      color: Colors.white.withOpacity(0.8),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return SliverFillRemaining(
+      child: FadeTransition(
+        opacity: _fadeAnimation,
+        child: Center(
+          child: Container(
+            margin: const EdgeInsets.all(32),
+            padding: const EdgeInsets.all(32),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF800000).withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.search_off,
+                    size: 48,
+                    color: const Color(0xFF800000).withOpacity(0.7),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'Tidak Ada Rekomendasi',
+                  style: GoogleFonts.playfairDisplay(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Maaf, tidak ada parfum yang cocok dengan preferensi Anda. Coba ubah kriteria pencarian.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(
+                    fontSize: 16,
+                    color: Colors.grey[600],
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Coba Lagi'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF800000),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRecommendationsList() {
+    return SliverPadding(
+      padding: const EdgeInsets.all(20),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate((context, index) {
+          return FadeTransition(
+            opacity: _fadeAnimation,
+            child: AnimatedContainer(
+              duration: Duration(milliseconds: 300 + (index * 100)),
+              curve: Curves.easeOutBack,
+              child: _buildParfumCard(widget.recommendations[index], index),
+            ),
+          );
+        }, childCount: widget.recommendations.length),
+      ),
+    );
+  }
+
+  Widget _buildParfumCard(Map<String, dynamic> parfum, int index) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () async {
+            final full = await _ensureFullParfumData(parfum);
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => DetailParfumPage(parfum: full)),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildParfumImage(parfum),
+                const SizedBox(width: 20),
+                Expanded(child: _buildParfumInfo(parfum)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildParfumImage(Map<String, dynamic> parfum) {
+    return Hero(
+      tag: 'parfum_${parfum['id_parfum']}_recommendation',
+      child: Container(
+        width: 90,
+        height: 120,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Image.network(
+            parfum['image_url'] ?? '',
+            fit: BoxFit.cover,
+            errorBuilder:
+                (context, error, stackTrace) => Container(
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.local_florist,
+                        size: 32,
+                        color: Colors.grey[400],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'No Image',
+                        style: GoogleFonts.inter(
+                          fontSize: 10,
+                          color: Colors.grey[500],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildParfumInfo(Map<String, dynamic> parfum) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Brand
+                  Text(
+                    parfum['merk_parfum'] ?? '-',
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF800000),
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  // Name
+                  Text(
+                    parfum['nama_parfum'] ?? '-',
+                    style: GoogleFonts.playfairDisplay(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                      height: 1.2,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            // Favorite Button
+            FutureBuilder<bool>(
+              future: isFavorite(parfum['id_parfum'].toString()),
+              builder: (context, snapshot) {
+                final isFav = snapshot.data ?? false;
+                return Container(
+                  decoration: BoxDecoration(
+                    color:
+                        isFav
+                            ? Colors.red.withOpacity(0.1)
+                            : Colors.grey.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: IconButton(
+                    icon: Icon(
+                      isFav ? Icons.favorite : Icons.favorite_border,
+                      color: isFav ? Colors.red : Colors.grey[600],
+                      size: 20,
+                    ),
+                    onPressed: () => toggleFavorite(parfum),
+                    constraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 40,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Price
+        if (parfum['harga'] != null) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF800000).withOpacity(0.1),
+                  const Color(0xFF800000).withOpacity(0.05),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: const Color(0xFF800000).withOpacity(0.2),
+              ),
+            ),
+            child: Text(
+              'Rp ${_formatPrice(parfum['harga'])}',
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xFF800000),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+
+        // Aroma Notes Preview
+        _buildAromaNotesPreview(parfum),
+
+        // Description
+        Text(
+          parfum['description'] ?? 'Tidak ada deskripsi tersedia.',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.inter(
+            fontSize: 13,
+            color: Colors.grey[600],
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Action Row
+        Row(
+          children: [
+            // Match Percentage (jika ada)
+            if (parfum['match_percentage'] != null) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.green.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.green.withOpacity(0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_circle,
+                      size: 12,
+                      color: Colors.green[700],
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${parfum['match_percentage']}% Match',
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green[700],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+            ] else
+              const Spacer(),
+
+            // Detail Button
+            ElevatedButton.icon(
+              onPressed: () {
+                // Prepare data dengan semua field yang diperlukan
+                final preparedParfum = _prepareParfumData(parfum);
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (context) => DetailParfumPage(parfum: preparedParfum),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.arrow_forward, size: 16),
+              label: Text(
+                'Detail',
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF800000),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Widget untuk preview aroma notes
+  Widget _buildAromaNotesPreview(Map<String, dynamic> parfum) {
+    final topNotes =
+        parfum['top_notes']?.toString() ??
+        parfum['aroma_top']?.toString() ??
+        '';
+    final middleNotes =
+        parfum['middle_notes']?.toString() ??
+        parfum['aroma_middle']?.toString() ??
+        '';
+    final baseNotes =
+        parfum['base_notes']?.toString() ??
+        parfum['aroma_base']?.toString() ??
+        '';
+
+    // Jika tidak ada notes spesifik, gunakan aroma generic
+    if (topNotes.isEmpty && middleNotes.isEmpty && baseNotes.isEmpty) {
+      if (parfum['aroma'] != null) {
+        return Column(
+          children: [
+            SizedBox(
+              height: 32,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children:
+                    _getAromaList(parfum['aroma'])
+                        .take(4) // Limit to 4 tags to prevent overflow
+                        .map(
+                          (aroma) => Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[100],
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: Colors.grey[300]!,
+                                width: 1,
+                              ),
+                            ),
+                            child: Text(
+                              aroma.trim(),
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.grey[700],
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        );
+      }
+      return const SizedBox.shrink();
+    }
+
+    // Tampilkan notes preview jika ada
+    final notesToShow = <String>[];
+    if (topNotes.isNotEmpty) notesToShow.addAll(topNotes.split(',').take(2));
+    if (middleNotes.isNotEmpty)
+      notesToShow.addAll(middleNotes.split(',').take(1));
+    if (baseNotes.isNotEmpty) notesToShow.addAll(baseNotes.split(',').take(1));
+
+    if (notesToShow.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 32,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children:
+                notesToShow
+                    .take(4)
+                    .map(
+                      (note) => Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.blue[50],
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.blue[200]!,
+                            width: 1,
+                          ),
+                        ),
+                        child: Text(
+                          note.trim(),
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.blue[700],
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  List<String> _getAromaList(dynamic aroma) {
+    if (aroma is String) {
+      return aroma.split(',').map((e) => e.trim()).toList();
+    } else if (aroma is List) {
+      return aroma.map((e) => e.toString().trim()).toList();
+    }
+    return [];
+  }
+
+  String _formatPrice(dynamic price) {
+    if (price == null) return '0';
+    final priceStr = price.toString();
+    return priceStr.replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]}.',
+    );
+  }
+}

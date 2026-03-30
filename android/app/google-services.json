@@ -1,0 +1,126 @@
+{
+  "project_info": {
+    "project_number": "292676788222",
+    "project_id": "rekomendasi-parfumpui",
+    "storage_bucket": "rekomendasi-parfumpui.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:292676788222:android:35a585c89414402b3b2aaf",
+        "android_client_info": {
+          "package_name": "com.example.aplikasi_rekomendasi_parfum"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "292676788222-34sumdvo9udma3ah0p1kt8b53tbs7tp9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.aplikasi_rekomendasi_parfum",
+            "certificate_hash": "c7669d5da3b23e8ab22b9583b9d428c9e80ad6e1"
+          }
+        },
+        {
+          "client_id": "292676788222-j6oo73ff6nthpiq326bo1hg6ot5l75sg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD13Nl_5O0_7b-3SaXF4y9bu8pvKiMNP9M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "292676788222-j6oo73ff6nthpiq326bo1hg6ot5l75sg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "292676788222-hgkk0p7jp81kbl9p549om7itep85nh4b.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.aplikasiRekomendasiParfum"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:292676788222:android:4317e118ceb6500d3b2aaf",
+        "android_client_info": {
+          "package_name": "com.example.rekomendasi_parfum"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "292676788222-j6oo73ff6nthpiq326bo1hg6ot5l75sg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD13Nl_5O0_7b-3SaXF4y9bu8pvKiMNP9M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "292676788222-j6oo73ff6nthpiq326bo1hg6ot5l75sg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "292676788222-hgkk0p7jp81kbl9p549om7itep85nh4b.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.aplikasiRekomendasiParfum"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:292676788222:android:de0c06e1107cb25d3b2aaf",
+        "android_client_info": {
+          "package_name": "com.parfum.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "292676788222-j6oo73ff6nthpiq326bo1hg6ot5l75sg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD13Nl_5O0_7b-3SaXF4y9bu8pvKiMNP9M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "292676788222-j6oo73ff6nthpiq326bo1hg6ot5l75sg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "292676788222-hgkk0p7jp81kbl9p549om7itep85nh4b.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.aplikasiRekomendasiParfum"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

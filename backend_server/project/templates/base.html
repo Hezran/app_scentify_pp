@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Scentify Admin{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles1.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="wrapper">
+      <div class="sidebar">
+        <div class="logo">
+          <h1>Scentify</h1>
+          <p>Admin Dashboard</p>
+        </div>
+        <div class="sidebar-menu">
+          <a href="{{ url_for('homepage') }}">
+            <i class="fas fa-chart-pie"></i>
+            Dashboard
+          </a>
+          <a href="{{ url_for('kelola_parfum') }}">
+            <i class="fas fa-spray-can"></i>
+            Kelola Parfum
+          </a>
+          <a href="{{ url_for('profile') }}">
+            <i class="fas fa-user-circle"></i>
+            Profil Saya
+          </a>
+          <a href="{{ url_for('logout') }}">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+          </a>
+        </div>
+      </div>
+
+      <div class="main-content">
+        <div class="content-card">{% block content %}{% endblock %}</div>
+      </div>
+    </div>
+  </body>
+</html>

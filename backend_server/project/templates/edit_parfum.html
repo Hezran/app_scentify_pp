@@ -1,0 +1,521 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Parfum - Scentify Admin{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('homepage') }}">
+    <i class="fas fa-home"></i> Dashboard
+  </a>
+  <i class="fas fa-chevron-right"></i>
+  <a href="{{ url_for('kelola_parfum') }}">Kelola Parfum</a>
+  <i class="fas fa-chevron-right"></i>
+  <span>Edit Parfum</span>
+</div>
+
+<div class="page-header">
+  <div class="header-info">
+    <h1>Edit Parfum</h1>
+    <p>Perbarui informasi parfum {{ parfum.nama_parfum }}</p>
+  </div>
+</div>
+
+<div class="preview-section">
+  <h3 class="preview-title">
+    <i class="fas fa-info-circle"></i>
+    Informasi Saat Ini
+  </h3>
+
+  <div style="display: flex; gap: 2rem; align-items: flex-start; margin-bottom: 2rem;">
+    <div>
+      <img
+        src="{{ parfum.image_url }}"
+        alt="{{ parfum.nama_parfum }}"
+        class="current-image"
+        onerror="this.src='https://via.placeholder.com/120x120?text=No+Image'"
+      />
+    </div>
+    <div style="flex: 1;">
+      <h4 style="font-size: 1.5rem; font-weight: 700; color: #333; margin-bottom: 1rem;">
+        {{ parfum.merk_parfum }} - {{ parfum.nama_parfum }}
+      </h4>
+      <div class="current-info">
+        <div class="info-item">
+          <div class="info-label">Harga</div>
+          <div class="info-value">{{ parfum.harga|rupiah }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Konsentrasi</div>
+          <div class="info-value">{{ parfum.konsentrasi }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Ukuran</div>
+          <div class="info-value">{{ parfum.ukuran }} ml</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Gender</div>
+          <div class="info-value">{{ parfum.gender }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="form-section">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Merk Parfum</label>
+        <input type="text" name="merk_parfum" value="{{ parfum.merk_parfum }}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Nama Parfum</label>
+        <input type="text" name="nama_parfum" value="{{ parfum.nama_parfum }}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Konsentrasi</label>
+        <select name="konsentrasi" required>
+          <option value="">Pilih Konsentrasi</option>
+          <option value="Parfum" {% if parfum.konsentrasi == 'Parfum' %}selected{% endif %}>Parfum</option>
+          <option value="Extrait de Parfum" {% if parfum.konsentrasi == 'Extrait de Parfum' %}selected{% endif %}>Extrait de Parfum</option>
+          <option value="EDP" {% if parfum.konsentrasi == 'EDP' %}selected{% endif %}>EDP</option>
+          <option value="EDT" {% if parfum.konsentrasi == 'EDT' %}selected{% endif %}>EDT</option>
+          <option value="Cologne" {% if parfum.konsentrasi == 'Cologne' %}selected{% endif %}>Cologne</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Ukuran (ml)</label>
+        <input type="number" step="0.01" name="ukuran" value="{{ parfum.ukuran }}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Harga (Rp)</label>
+        <input type="number" step="0.01" name="harga" value="{{ parfum.harga }}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Gender</label>
+        <select name="gender" required>
+          <option value="">Pilih Gender</option>
+          <option value="Unisex" {% if parfum.gender == 'Unisex' %}selected{% endif %}>Unisex</option>
+          <option value="Pria" {% if parfum.gender == 'Pria' %}selected{% endif %}>Pria</option>
+          <option value="Wanita" {% if parfum.gender == 'Wanita' %}selected{% endif %}>Wanita</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Range Umur</label>
+        <select name="range_umur" required>
+          <option value="">Pilih Range Umur</option>
+          <option value="Remaja" {% if parfum.range_umur == 'Remaja' %}selected{% endif %}>Remaja</option>
+          <option value="Dewasa Muda" {% if parfum.range_umur == 'Dewasa Muda' %}selected{% endif %}>Dewasa Muda</option>
+          <option value="Dewasa" {% if parfum.range_umur == 'Dewasa' %}selected{% endif %}>Dewasa</option>
+          <option value="Semua Umur" {% if parfum.range_umur == 'Semua Umur' %}selected{% endif %}>Semua Umur</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Ketahanan</label>
+        <select name="ketahanan" required>
+          <option value="">Pilih Ketahanan</option>
+          <option value="ringan" {% if parfum.ketahanan == 'ringan' %}selected{% endif %}>Ringan</option>
+          <option value="sedang" {% if parfum.ketahanan == 'sedang' %}selected{% endif %}>Sedang</option>
+          <option value="kuat" {% if parfum.ketahanan == 'kuat' %}selected{% endif %}>Kuat</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Occasion</label>
+        <select name="occasion" required>
+          <option value="">Pilih Occasion</option>
+          <option value="siang" {% if parfum.occasion == 'siang' %}selected{% endif %}>Siang</option>
+          <option value="malam" {% if parfum.occasion == 'malam' %}selected{% endif %}>Malam</option>
+          <option value="versatile" {% if parfum.occasion == 'versatile' %}selected{% endif %}>Versatile</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>URL Gambar</label>
+        <input type="url" name="image_url" value="{{ parfum.image_url }}" />
+      </div>
+
+      <div class="form-group">
+        <label>Aroma</label>
+        <input type="text" name="aroma" value="{{ parfum.aroma }}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Website Resmi</label>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <input 
+            type="url" 
+            name="website" 
+            id="website_input"
+            value="{{ parfum.website }}" 
+            placeholder="https://example.com"
+            style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+          />
+          <label style="display: flex; align-items: center; gap: 0.75rem; margin: 0; cursor: pointer; font-weight: 400; font-size: 0.95rem; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;">
+            <input 
+              type="checkbox" 
+              id="no_website" 
+              name="no_website"
+              {% if not parfum.website %}checked{% endif %}
+              style="cursor: pointer; width: 20px; height: 20px; accent-color: #d4a574;"
+            />
+            <span>Not available yet</span>
+          </label>
+        </div>
+        <small style="color: #666; margin-top: 0.5rem; display: block; font-size: 0.85rem;">
+          <i class="fas fa-info-circle"></i> 
+          Gunakan link marketplace atau offline store jika belum ada website resmi
+        </small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Deskripsi</label>
+      <textarea name="description" required>{{ parfum.description if parfum.description else '' }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Link Marketplace</label>
+      <div id="marketplace-links-container">
+        <!-- Links akan ditambah di sini via JavaScript -->
+      </div>
+      <button type="button" id="add-marketplace-btn" class="add-link-btn">
+        <i class="fas fa-plus"></i> Tambah Link Marketplace
+      </button>
+      <input type="hidden" name="marketplace_links" id="marketplace_links_hidden" />
+    </div>
+
+    <div class="form-group">
+      <label>Offline Store</label>
+      <div id="offline-store-container">
+        <!-- Links akan ditambah di sini via JavaScript -->
+      </div>
+      <button type="button" id="add-offline-btn" class="add-link-btn">
+        <i class="fas fa-plus"></i> Tambah Offline Store
+      </button>
+      <input type="hidden" name="offline_store" id="offline_store_hidden" />
+    </div>
+
+    <div class="button-group">
+      <button type="submit" class="submit-btn">
+        <i class="fas fa-save"></i>
+        Simpan Perubahan
+      </button>
+      <a href="{{ url_for('kelola_parfum') }}" class="cancel-btn">
+        <i class="fas fa-arrow-left"></i>
+        Kembali
+      </a>
+    </div>
+  </form>
+</div>
+
+<style>
+  .link-item {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    align-items: center;
+  }
+
+  .link-item input {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.95rem;
+  }
+
+  .link-item button {
+    padding: 0.75rem 1rem;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.2s;
+  }
+
+  .link-item button:hover {
+    background-color: #c82333;
+  }
+
+  .add-link-btn {
+    padding: 0.75rem 1.5rem;
+    background-color: #d4a574;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background-color 0.2s;
+    margin-bottom: 1rem;
+  }
+
+  .add-link-btn:hover {
+    background-color: #c29563;
+  }
+</style>
+
+<script>
+  const websiteInput = document.getElementById('website_input');
+  const noWebsiteCheckbox = document.getElementById('no_website');
+
+  // Fungsi untuk membersihkan string dari kutip berlebih
+  function cleanString(str) {
+    if (!str) return '';
+    let cleaned = String(str).trim();
+    // Hapus kutip di awal dan akhir berulang kali sampai bersih
+    while ((cleaned.startsWith('"') && cleaned.endsWith('"')) || 
+           (cleaned.startsWith("'") && cleaned.endsWith("'"))) {
+      cleaned = cleaned.slice(1, -1).trim();
+    }
+    // Hapus kutip di awal saja atau akhir saja
+    cleaned = cleaned.replace(/^["']+/, '').replace(/["']+$/, '');
+    return cleaned.trim();
+  }
+
+  // Fungsi untuk parse data - DIPERBAIKI untuk handle double JSON encoding
+  function parseLinksData(rawData) {
+    console.log('parseLinksData input:', rawData, 'type:', typeof rawData);
+    
+    // Jika sudah array, langsung return setelah dibersihkan
+    if (Array.isArray(rawData)) {
+      const result = rawData.map(item => cleanString(item)).filter(item => item);
+      console.log('Already array, cleaned:', result);
+      return result;
+    }
+    
+    if (!rawData || rawData === 'None' || rawData === 'null' || rawData === '[]') {
+      return [];
+    }
+
+    let dataStr = String(rawData).trim();
+    
+    // Coba parse sebagai JSON - mungkin perlu parse dua kali jika double-encoded
+    let parsed = dataStr;
+    let parseAttempts = 0;
+    const maxAttempts = 3;
+    
+    while (typeof parsed === 'string' && parseAttempts < maxAttempts) {
+      // Cek apakah string kosong atau bukan JSON
+      if (!parsed || parsed === '[]' || parsed === 'None' || parsed === 'null') {
+        return [];
+      }
+      
+      // Jika tidak dimulai dengan [ atau ", mungkin single value
+      if (!parsed.startsWith('[') && !parsed.startsWith('"')) {
+        const cleaned = cleanString(parsed);
+        return cleaned ? [cleaned] : [];
+      }
+      
+      try {
+        parsed = JSON.parse(parsed);
+        parseAttempts++;
+        console.log(`Parse attempt ${parseAttempts}:`, parsed, 'type:', typeof parsed);
+      } catch (e) {
+        console.log('JSON parse failed at attempt', parseAttempts + 1, ':', e.message);
+        break;
+      }
+    }
+    
+    // Setelah parsing, cek hasilnya
+    if (Array.isArray(parsed)) {
+      const result = parsed.map(item => cleanString(item)).filter(item => item);
+      console.log('Final array result:', result);
+      return result;
+    } else if (typeof parsed === 'string') {
+      const cleaned = cleanString(parsed);
+      return cleaned ? [cleaned] : [];
+    }
+    
+    return [];
+  }
+
+  // Fungsi untuk update hidden inputs - PENTING!
+  function updateHiddenInputs() {
+    const marketplaceContainer = document.getElementById('marketplace-links-container');
+    const marketplaceLinks = Array.from(marketplaceContainer.querySelectorAll('.link-input'))
+      .map(input => cleanString(input.value))
+      .filter(link => link && link.length > 0);
+    
+    const marketplaceHidden = document.getElementById('marketplace_links_hidden');
+    marketplaceHidden.value = JSON.stringify(marketplaceLinks);
+    console.log('Updated marketplace_links_hidden:', marketplaceHidden.value);
+
+    const offlineContainer = document.getElementById('offline-store-container');
+    const offlineLinks = Array.from(offlineContainer.querySelectorAll('.link-input'))
+      .map(input => cleanString(input.value))
+      .filter(link => link && link.length > 0);
+    
+    const offlineHidden = document.getElementById('offline_store_hidden');
+    offlineHidden.value = JSON.stringify(offlineLinks);
+    console.log('Updated offline_store_hidden:', offlineHidden.value);
+  }
+
+  // Handle checkbox change
+  noWebsiteCheckbox.addEventListener('change', function() {
+    if (this.checked) {
+      websiteInput.disabled = true;
+      websiteInput.value = '';
+      websiteInput.style.backgroundColor = '#f5f5f5';
+      websiteInput.style.cursor = 'not-allowed';
+    } else {
+      websiteInput.disabled = false;
+      websiteInput.style.backgroundColor = 'white';
+      websiteInput.style.cursor = 'auto';
+    }
+  });
+
+  // Initialize on page load
+  window.addEventListener('DOMContentLoaded', function() {
+    if (noWebsiteCheckbox.checked) {
+      websiteInput.disabled = true;
+      websiteInput.style.backgroundColor = '#f5f5f5';
+      websiteInput.style.cursor = 'not-allowed';
+    }
+
+    console.log('=== INITIALIZATION ===');
+    
+    // Ambil data mentah dari Jinja - gunakan tojson untuk escape properly
+    const marketplaceRaw = {{ parfum.marketplace_links|tojson if parfum.marketplace_links else '""' }};
+    const offlineRaw = {{ parfum.offline_store|tojson if parfum.offline_store else '""' }};
+
+    console.log('Raw marketplace_links from Jinja:', marketplaceRaw);
+    console.log('Raw offline_store from Jinja:', offlineRaw);
+
+    // Parse data (handle double-encoding)
+    const marketplaceData = parseLinksData(marketplaceRaw);
+    const offlineData = parseLinksData(offlineRaw);
+
+    console.log('Final marketplace data:', marketplaceData);
+    console.log('Final offline data:', offlineData);
+
+    initializeLinks('marketplace', marketplaceData);
+    initializeLinks('offline', offlineData);
+    
+    // Set initial hidden values
+    updateHiddenInputs();
+  });
+
+  // Handle form submission
+  document.querySelector('form').addEventListener('submit', function(e) {
+    console.log('=== FORM SUBMISSION ===');
+    
+    // Update hidden inputs sebelum submit
+    updateHiddenInputs();
+    
+    if (noWebsiteCheckbox.checked) {
+      websiteInput.disabled = false; // Enable dulu supaya value kosong terkirim
+      websiteInput.value = '';
+    }
+
+    // Log final values
+    console.log('Final marketplace_links_hidden:', document.getElementById('marketplace_links_hidden').value);
+    console.log('Final offline_store_hidden:', document.getElementById('offline_store_hidden').value);
+    
+    // Jangan prevent default - biarkan form submit normal
+  });
+
+  // ===== MARKETPLACE & OFFLINE STORE FUNCTIONS =====
+  function initializeLinks(type, data) {
+    const container = document.getElementById(
+      type === 'marketplace' ? 'marketplace-links-container' : 'offline-store-container'
+    );
+    
+    // Clear container first
+    container.innerHTML = '';
+    
+    console.log(`Initializing ${type} with ${data.length} items:`, data);
+
+    if (Array.isArray(data) && data.length > 0) {
+      data.forEach((link, index) => {
+        if (link) {
+          console.log(`Adding ${type} item ${index}:`, link);
+          addLinkItem(type, link);
+        }
+      });
+    } else {
+      // Tambahkan satu input kosong jika tidak ada data
+      addLinkItem(type, '');
+    }
+  }
+
+  function addLinkItem(type, value = '') {
+    const container = document.getElementById(
+      type === 'marketplace' ? 'marketplace-links-container' : 'offline-store-container'
+    );
+
+    const linkItem = document.createElement('div');
+    linkItem.className = 'link-item';
+    
+    const inputType = type === 'marketplace' ? 'url' : 'text';
+    const placeholder = type === 'marketplace' 
+      ? 'https://example.com/produk' 
+      : 'Contoh: Lippo Mall, Sogo, etc';
+    
+    // Bersihkan value dari tanda kutip yang tidak perlu
+    const cleanValue = cleanString(value);
+    
+    // Buat input element
+    const input = document.createElement('input');
+    input.type = inputType;
+    input.className = 'link-input';
+    input.placeholder = placeholder;
+    input.value = cleanValue;
+    input.dataset.type = type;
+    
+    // Update hidden input setiap kali value berubah
+    input.addEventListener('input', function() {
+      updateHiddenInputs();
+    });
+    input.addEventListener('change', function() {
+      updateHiddenInputs();
+    });
+    
+    // Buat remove button
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'remove-link-btn';
+    removeBtn.innerHTML = '<i class="fas fa-trash"></i> Hapus';
+    
+    removeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      linkItem.remove();
+      
+      // Update hidden inputs setelah remove
+      updateHiddenInputs();
+      
+      // Jika container kosong, tambahkan input baru
+      if (container.children.length === 0) {
+        addLinkItem(type, '');
+      }
+    });
+
+    linkItem.appendChild(input);
+    linkItem.appendChild(removeBtn);
+    container.appendChild(linkItem);
+    
+    // Update hidden inputs setelah menambahkan item
+    updateHiddenInputs();
+  }
+
+  document.getElementById('add-marketplace-btn').addEventListener('click', function(e) {
+    e.preventDefault();
+    addLinkItem('marketplace', '');
+  });
+
+  document.getElementById('add-offline-btn').addEventListener('click', function(e) {
+    e.preventDefault();
+    addLinkItem('offline', '');
+  });
+</script>
+
+{% endblock %}

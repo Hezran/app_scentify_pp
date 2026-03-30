@@ -1,0 +1,52 @@
+{% extends "base.html" %} {% block title %}Dashboard - Scentify Admin{% endblock
+%} {% block content %}
+<div class="dashboard-header">
+  <div class="welcome-section">
+    <h1>Dashboard Admin</h1>
+    <p>Kelola parfum dan data aplikasi dengan mudah</p>
+  </div>
+  <div class="user-greeting">
+    <i class="fas fa-user"></i> Halo, {{ username }}!
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fas fa-spray-can"></i></div>
+    <div class="stat-number">124</div>
+    <div class="stat-label">Total Parfum</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fas fa-users"></i></div>
+    <div class="stat-number">1,234</div>
+    <div class="stat-label">Total Pengguna</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon"><i class="fas fa-heart"></i></div>
+    <div class="stat-number">567</div>
+    <div class="stat-label">Rekomendasi Diberikan</div>
+  </div>
+</div>
+
+<div class="quick-actions">
+  <h3 class="actions-title">Aksi Cepat</h3>
+  <div class="action-buttons">
+    <a href="{{ url_for('kelola_parfum') }}" class="action-btn">
+      <i class="fas fa-plus-circle"></i> Tambah Parfum Baru
+    </a>
+    <a href="{{ url_for('kelola_parfum') }}" class="action-btn">
+      <i class="fas fa-list"></i> Lihat Semua Parfum
+    </a>
+    <a href="{{ url_for('profile') }}" class="action-btn">
+      <i class="fas fa-user-cog"></i> Kelola Profil
+    </a>
+  </div>
+</div>
+
+<div class="footer">
+  <p>
+    &copy; 2025 Scentify. Semua hak dilindungi. Dibuat dengan ❤️ untuk
+    pengalaman parfum terbaik.
+  </p>
+</div>
+{% endblock %}

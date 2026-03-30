@@ -1,0 +1,775 @@
+{% extends "base.html" %} {% block title %}Kelola Parfum - Scentify Admin{%
+endblock %} {% block content %}
+
+<!-- Hapus semua CSS <style> yang ada dan ganti dengan yang ini: -->
+<!-- ...existing code... -->
+
+<style>
+  /* KOMPAK LAYOUT - Ukuran lebih kecil agar pas viewport */
+
+  /* Sidebar lebih kecil */
+  @media (min-width: 769px) {
+    .sidebar {
+      width: 220px !important;
+    }
+
+    .main-content {
+      margin-left: 220px !important;
+      padding: 1.5rem !important;
+    }
+  }
+
+  /* Form grid lebih kompak */
+  .form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
+    gap: 1rem !important;
+  }
+
+  .form-section {
+    padding: 1.5rem !important;
+    margin-bottom: 2rem !important;
+  }
+
+  /* Table dengan ukuran yang lebih realistis */
+  table {
+    min-width: 1000px !important; /* Dikurangi dari 1400px */
+    font-size: 0.875rem !important;
+  }
+
+  th,
+  td {
+    padding: 0.75rem 0.5rem !important;
+  }
+
+  /* Kolom width yang lebih kecil */
+  th:nth-child(1),
+  td:nth-child(1) {
+    width: 60px !important;
+  } /* Gambar */
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 120px !important;
+  } /* Nama */
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 100px !important;
+  } /* Merk */
+  th:nth-child(4),
+  td:nth-child(4) {
+    width: 100px !important;
+  } /* Konsentrasi */
+  th:nth-child(5),
+  td:nth-child(5) {
+    width: 70px !important;
+  } /* Ukuran */
+  th:nth-child(6),
+  td:nth-child(6) {
+    width: 100px !important;
+  } /* Harga */
+  th:nth-child(7),
+  td:nth-child(7) {
+    width: 80px !important;
+  } /* Gender */
+  th:nth-child(8),
+  td:nth-child(8) {
+    width: 80px !important;
+  } /* Ketahanan */
+  th:nth-child(9),
+  td:nth-child(9) {
+    width: 80px !important;
+  } /* Occasion */
+  th:nth-child(10),
+  td:nth-child(10) {
+    width: 150px !important;
+  } /* Deskripsi */
+  th:nth-child(11),
+  td:nth-child(11) {
+    width: 120px !important;
+  } /* Links */
+  th:nth-child(12),
+  td:nth-child(12) {
+    width: 130px !important;
+  } /* Aksi */
+
+  /* Gambar produk lebih kecil */
+  .product-img {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  /* Header lebih kompak */
+  .page-header {
+    padding: 1rem !important;
+    margin-bottom: 1.5rem !important;
+  }
+
+  .header-info h1 {
+    font-size: 1.5rem !important;
+  }
+
+  .parfum-count {
+    padding: 0.75rem 1rem !important;
+    font-size: 0.875rem !important;
+  }
+
+  /* Table header lebih kompak */
+  .table-header {
+    padding: 1.5rem !important;
+  }
+
+  .table-header h3 {
+    font-size: 1.25rem !important;
+  }
+
+  /* Form input lebih kompak */
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 0.75rem 1rem !important;
+    font-size: 0.875rem !important;
+  }
+
+  .form-group label {
+    font-size: 0.875rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  /* Button lebih kecil */
+  .submit-btn {
+    padding: 0.875rem 1.5rem !important;
+    font-size: 0.9375rem !important;
+  }
+
+  .btn-edit,
+  .btn-delete {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.8125rem !important;
+  }
+
+  /* Action buttons dalam satu baris */
+  .action-buttons {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 0.25rem !important;
+  }
+
+  /* Link items lebih kecil */
+  .link-item {
+    padding: 0.125rem 0.5rem !important;
+    font-size: 0.75rem !important;
+    margin: 0.125rem 0.125rem 0.125rem 0 !important;
+  }
+
+  /* Sort controls lebih kompak */
+  .sort-btn {
+    padding: 0.375rem 0.75rem !important;
+    font-size: 0.8125rem !important;
+  }
+
+  /* Container max-height untuk menghemat ruang vertikal */
+  .table-container {
+    max-height: 60vh !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    border-radius: 12px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+    /* Pastikan scrollbar terlihat */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(102, 126, 234, 0.6) rgba(0, 0, 0, 0.1);
+  }
+
+  /* Styling scrollbar untuk Webkit browsers */
+  .table-container::-webkit-scrollbar {
+    height: 12px !important;
+    width: 12px !important;
+  }
+
+  .table-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1) !important;
+    border-radius: 6px !important;
+  }
+
+  .table-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    border-radius: 6px !important;
+    border: 2px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .table-container::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #5a6fd8, #6a42a0) !important;
+  }
+
+  .table-container::-webkit-scrollbar-corner {
+    background: rgba(0, 0, 0, 0.1) !important;
+  }
+
+  /* Indikator scroll yang lebih jelas */
+  .table-section {
+    position: relative;
+  }
+
+  .table-section::after {
+    content: "← Geser untuk melihat semua kolom →";
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(102, 126, 234, 0.9);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    opacity: 0.8;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Sembunyikan indikator setelah scroll */
+  .table-section.scrolled::after {
+    opacity: 0.3;
+  }
+
+  /* Smooth scroll behavior */
+  .table-container {
+    scroll-behavior: smooth;
+  }
+
+  /* Focus pada table untuk keyboard navigation */
+  .table-container:focus {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+  }
+
+  /* Mobile tetap responsive */
+  @media (max-width: 768px) {
+    .sidebar {
+      display: none !important;
+    }
+
+    .main-content {
+      margin-left: 0 !important;
+      padding: 1rem !important;
+    }
+
+    .table-container {
+      display: none !important;
+    }
+
+    .mobile-cards {
+      display: block !important;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    .page-header {
+      flex-direction: column !important;
+      text-align: center !important;
+    }
+  }
+
+  /* Perbaikan untuk desktop kecil */
+  @media (max-width: 1366px) {
+    table {
+      min-width: 900px !important;
+    }
+
+    /* Sembunyikan beberapa kolom di layar kecil */
+    th:nth-child(8), td:nth-child(8), /* Ketahanan */
+    th:nth-child(9), td:nth-child(9) {
+      /* Occasion */
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    table {
+      min-width: 800px !important;
+    }
+
+    th:nth-child(4),
+    td:nth-child(4) {
+      /* Konsentrasi */
+      display: none !important;
+    }
+  }
+</style>
+
+<div class="page-header">
+  <div class="header-info">
+    <h1><i class="fas fa-spray-can"></i> Kelola Parfum</h1>
+    <p>Tambah, edit, dan kelola koleksi parfum Anda</p>
+  </div>
+  <div class="parfum-count">
+    <i class="fas fa-database"></i>
+    {{ total_parfums or 0 }} Parfum
+  </div>
+</div>
+
+<div class="form-section">
+  <h3 class="form-title">
+    <i class="fas fa-plus-circle"></i>
+    Tambah Parfum Baru
+  </h3>
+
+  <form method="POST" action="/tambah_parfum">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Merk Parfum</label>
+        <input
+          type="text"
+          name="merk_parfum"
+          placeholder="Contoh: Dior, Chanel"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Nama Parfum</label>
+        <input
+          type="text"
+          name="nama_parfum"
+          placeholder="Contoh: Sauvage, No. 5"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Konsentrasi</label>
+        <select name="konsentrasi" required>
+          <option value="">Pilih Konsentrasi</option>
+          <option value="Parfum">Parfum</option>
+          <option value="Extrait de Parfum">Extrait de Parfum</option>
+          <option value="EDP">EDP</option>
+          <option value="EDT">EDT</option>
+          <option value="Cologne">Cologne</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Ukuran (ml)</label>
+        <input
+          type="number"
+          step="0.01"
+          name="ukuran"
+          placeholder="50"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Harga (Rp)</label>
+        <input
+          type="number"
+          step="0.01"
+          name="harga"
+          placeholder="1500000"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Gender</label>
+        <select name="gender" required>
+          <option value="">Pilih Gender</option>
+          <option value="Unisex">Unisex</option>
+          <option value="Pria">Pria</option>
+          <option value="Wanita">Wanita</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Range Umur</label>
+        <select name="range_umur" required>
+          <option value="">Pilih Range Umur</option>
+          <option value="Remaja">Remaja</option>
+          <option value="Dewasa Muda">Dewasa Muda</option>
+          <option value="Dewasa">Dewasa</option>
+          <option value="Semua Umur">Semua Umur</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Ketahanan</label>
+        <select name="ketahanan" required>
+          <option value="">Pilih Ketahanan</option>
+          <option value="ringan">Ringan</option>
+          <option value="sedang">Sedang</option>
+          <option value="kuat">Kuat</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Occasion</label>
+        <select name="occasion" required>
+          <option value="">Pilih Occasion</option>
+          <option value="siang">Siang</option>
+          <option value="malam">Malam</option>
+          <option value="versatile">Versatile</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>URL Gambar</label>
+        <input
+          type="url"
+          name="image_url"
+          placeholder="https://example.com/image.jpg"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Aroma</label>
+        <input
+          type="text"
+          name="aroma"
+          placeholder="Contoh: Citrus, Woody, Fresh"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Website Resmi</label>
+        <input
+          type="url"
+          name="website"
+          placeholder="https://brand-website.com"
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Deskripsi</label>
+      <textarea
+        name="description"
+        placeholder="Deskripsikan parfum ini..."
+        required
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Link Marketplace</label>
+      <textarea
+        name="marketplace_links"
+        placeholder="Pisahkan dengan koma jika lebih dari satu"
+        rows="3"
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Offline Store</label>
+      <textarea
+        name="offline_store"
+        placeholder="Alamat toko fisik, pisahkan dengan koma"
+        rows="3"
+      ></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn">
+      <i class="fas fa-plus"></i>
+      Tambah Parfum
+    </button>
+  </form>
+</div>
+
+<div class="table-section">
+  <div class="table-header">
+    <h3>
+      <i class="fas fa-list"></i> Daftar Parfum ({{ total_parfums or 0 }})
+    </h3>
+    <div class="sort-controls">
+      <span style="margin-right: 1rem; color: rgba(255, 255, 255, 0.9)"
+        >Urutkan Harga:</span
+      >
+      <a href="{{ url_for('kelola_parfum', sort='asc') }}" class="sort-btn">
+        <i class="fas fa-sort-amount-up"></i> Terendah
+      </a>
+      <a href="{{ url_for('kelola_parfum', sort='desc') }}" class="sort-btn">
+        <i class="fas fa-sort-amount-down"></i> Tertinggi
+      </a>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Gambar</th>
+          <th>Nama</th>
+          <th>Merk</th>
+          <th>Konsentrasi</th>
+          <th>Ukuran</th>
+          <th>Harga</th>
+          <th>Gender</th>
+          <th>Ketahanan</th>
+          <th>Occasion</th>
+          <th>Deskripsi</th>
+          <th>Links</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if parfums %} {% for p in parfums %}
+        <tr>
+          <td>
+            <img
+              src="{{ p.image_url or 'https://via.placeholder.com/50x50?text=No+Image' }}"
+              alt="{{ p.nama_parfum }}"
+              class="product-img"
+              onerror="this.src='https://via.placeholder.com/50x50?text=No+Image'"
+            />
+          </td>
+          <td><strong>{{ p.nama_parfum }}</strong></td>
+          <td>{{ p.merk_parfum }}</td>
+          <td>{{ p.konsentrasi }}</td>
+          <td>{{ p.ukuran }} ml</td>
+          <td class="price-cell">Rp {{ "{:,.0f}".format(p.harga) }}</td>
+          <td>{{ p.gender }}</td>
+          <td>{{ p.ketahanan }}</td>
+          <td>{{ p.occasion }}</td>
+          <td class="description-cell">
+            {% if p.description and p.description|length > 50 %} {{
+            p.description[:50] }}...
+            <button
+              type="button"
+              class="view-desc-btn"
+              data-id="{{ p.id_parfum }}"
+              data-description="{{ (p.description or '')|e }}"
+            >
+              Lihat
+            </button>
+            {% else %} {{ p.description or '' }} {% endif %}
+          </td>
+          <td>
+            {% if p.website %}
+            <a href="{{ p.website }}" target="_blank" class="link-item">
+              <i class="fas fa-globe"></i> Website
+            </a>
+            {% endif %} {% if p.marketplace_links %} {% for link in
+            p.marketplace_links.split(',') %}
+
+            <a href="{{ link.strip() }}" target="_blank" class="link-item">
+              <i class="fas fa-shopping-cart"></i> Shop {{ loop.index }}
+            </a>
+            {% endfor %} {% endif %}
+          </td>
+          <td>
+            <div class="action-buttons">
+              <a
+                href="{{ url_for('edit_parfum', id=p.id_parfum) }}"
+                class="btn-edit"
+              >
+                <i class="fas fa-edit"></i> Edit
+              </a>
+              <a
+                href="{{ url_for('hapus_parfum', id=p.id_parfum) }}"
+                class="btn-delete"
+                onclick="return confirm('Yakin ingin menghapus parfum {{ p.nama_parfum }}?')"
+              >
+                <i class="fas fa-trash"></i> Hapus
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %} {% else %}
+        <tr>
+          <td
+            colspan="12"
+            style="text-align: center; padding: 2rem; color: #64748b"
+          >
+            <i class="fas fa-inbox"></i> Belum ada data parfum
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <!-- Penutup table-container -->
+
+  <!-- Mobile Card View Alternative -->
+  <div class="mobile-cards">
+    {% if parfums %} {% for p in parfums %}
+    <div class="parfum-card">
+      <div class="card-header">
+        <img
+          src="{{ p.image_url or 'https://via.placeholder.com/80x80?text=No+Image' }}"
+          alt="{{ p.nama_parfum }}"
+          class="card-img"
+        />
+        <div class="card-info">
+          <h4>{{ p.nama_parfum }}</h4>
+          <p>{{ p.merk_parfum }}</p>
+          <div class="price">Rp {{ "{:,.0f}".format(p.harga) }}</div>
+        </div>
+      </div>
+      <div class="card-details">
+        <span class="detail-item">{{ p.konsentrasi }}</span>
+        <span class="detail-item">{{ p.ukuran }} ml</span>
+        <span class="detail-item">{{ p.gender }}</span>
+      </div>
+      <div class="card-actions">
+        <a href="{{ url_for('edit_parfum', id=p.id_parfum) }}" class="btn-edit"
+          >Edit</a
+        >
+        <a
+          href="{{ url_for('hapus_parfum', id=p.id_parfum) }}"
+          class="btn-delete"
+          onclick="return confirm('Yakin hapus {{ p.nama_parfum }}?')"
+          >Hapus</a
+        >
+      </div>
+    </div>
+    {% endfor %} {% endif %}
+  </div>
+</div>
+
+<!-- Modal untuk deskripsi -->
+<div id="descriptionModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Deskripsi Lengkap</h3>
+      <button onclick="closeModal()" class="close-btn">
+        <i class="fas fa-times"></i> Tutup
+      </button>
+    </div>
+    <p id="modalDescription"></p>
+  </div>
+</div>
+
+<script>
+  // PERBAIKAN SCROLL FUNCTIONALITY
+  document.addEventListener('DOMContentLoaded', function() {
+    const tableContainer = document.querySelector('.table-container');
+    const tableSection = document.querySelector('.table-section');
+    
+    if (tableContainer && tableSection) {
+      let scrollTimeout;
+
+      // Fungsi untuk menandai bahwa user sudah scroll
+      function markAsScrolled() {
+        tableSection.classList.add('scrolled');
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+          tableSection.classList.remove('scrolled');
+        }, 3000);
+      }
+
+      // Event listener untuk scroll mouse
+      tableContainer.addEventListener('scroll', markAsScrolled);
+
+      // SHIFT + SCROLL untuk horizontal scroll
+      tableContainer.addEventListener('wheel', function(e) {
+        if (e.shiftKey) {
+          e.preventDefault();
+          
+          // Scroll horizontal dengan shift
+          const scrollAmount = e.deltaY * 2; // Adjust speed
+          tableContainer.scrollLeft += scrollAmount;
+          
+          markAsScrolled();
+        }
+      }, { passive: false });
+
+      // Keyboard navigation
+      tableContainer.addEventListener('keydown', function(e) {
+        const scrollAmount = 100;
+        
+        switch(e.key) {
+          case 'ArrowLeft':
+            e.preventDefault();
+            tableContainer.scrollLeft -= scrollAmount;
+            markAsScrolled();
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            tableContainer.scrollLeft += scrollAmount;
+            markAsScrolled();
+            break;
+          case 'ArrowUp':
+            e.preventDefault();
+            tableContainer.scrollTop -= scrollAmount;
+            markAsScrolled();
+            break;
+          case 'ArrowDown':
+            e.preventDefault();
+            tableContainer.scrollTop += scrollAmount;
+            markAsScrolled();
+            break;
+          case 'Home':
+            if (e.ctrlKey) {
+              e.preventDefault();
+              tableContainer.scrollLeft = 0;
+              tableContainer.scrollTop = 0;
+              markAsScrolled();
+            }
+            break;
+          case 'End':
+            if (e.ctrlKey) {
+              e.preventDefault();
+              tableContainer.scrollLeft = tableContainer.scrollWidth;
+              tableContainer.scrollTop = tableContainer.scrollHeight;
+              markAsScrolled();
+            }
+            break;
+        }
+      });
+
+      // Make table focusable untuk keyboard navigation
+      tableContainer.setAttribute('tabindex', '0');
+      
+      // Focus on table when clicked
+      tableContainer.addEventListener('click', function() {
+        this.focus();
+      });
+
+      // Touch/mobile scroll support
+      let isScrolling = false;
+      
+      tableContainer.addEventListener('touchstart', function() {
+        isScrolling = true;
+      });
+      
+      tableContainer.addEventListener('touchend', function() {
+        if (isScrolling) {
+          markAsScrolled();
+          isScrolling = false;
+        }
+      });
+      
+      tableContainer.addEventListener('touchmove', function() {
+        if (isScrolling) {
+          markAsScrolled();
+        }
+      });
+    }
+  });
+
+  // Existing modal and description functions
+  function showDescription(description) {
+    document.getElementById("modalDescription").textContent = description;
+    document.getElementById("descriptionModal").style.display = "block";
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target.classList && e.target.classList.contains("view-desc-btn")) {
+      const desc = e.target.getAttribute("data-description") || "";
+      showDescription(desc);
+    }
+  });
+
+  function closeModal() {
+    document.getElementById("descriptionModal").style.display = "none";
+  }
+
+  window.onclick = function (event) {
+    const modal = document.getElementById("descriptionModal");
+    if (event.target == modal) {
+      modal.style.display = "none";
+    }
+  };
+</script>
+
+{% endblock %}
